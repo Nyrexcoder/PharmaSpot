@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-27T14:25:05.220Z",
+  "runtime": "v22.16.0",
+  "synthetic": true,
+  "dataset": {
+    "products": 2000,
+    "customers": 1000,
+    "sales": 50000,
+    "payments": 50000
+  },
+  "measurements": {
+    "seed": {
+      "medianMs": 6231.17,
+      "p95Ms": 6231.17
+    },
+    "pagedHistory": {
+      "medianMs": 435.66,
+      "p95Ms": 531.82
+    },
+    "invoiceSearch": {
+      "medianMs": 342.12,
+      "p95Ms": 433.44
+    },
+    "financialAppend": {
+      "medianMs": 3.92,
+      "p95Ms": 43.31
+    },
+    "boundedBootstrap": {
+      "medianMs": 3003.59,
+      "p95Ms": 3003.59
+    },
+    "fullHistoryReport": {
+      "medianMs": 5547.35,
+      "p95Ms": 5547.35
+    }
+  },
+  "bootstrapBytes": 1056929,
+  "databaseBytes": 86765568,
+  "peakRssBytes": 277426176,
+  "gates": {
+    "pagedHistory": true,
+    "invoiceSearch": true,
+    "financialAppend": true,
+    "boundedBootstrap": true,
+    "fullHistoryReport": true
+  },
+  "ok": true
+}

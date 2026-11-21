@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRM Lead Bot</title>
+<link rel="stylesheet" href="panel.css">
+<a class="skip-link" href="#leads-heading">Skip to lead import</a>
+<header class="app-header"><a class="brand" href="#"><span class="brand-mark">L</span> LeadDesk <span class="brand-sub">CRM BOT</span></a><span class="local-badge">Local workspace</span></header>
+<main>
+<div class="page-heading"><div><p class="eyebrow">LEAD OPERATIONS</p>
+  <h1>Turn your list into leads.</h1>
+  <p class="help">Paste ya photo se import karein, details check karein, phir CRM mein entry chalayein.</p></div><a class="setup-link" href="#setup-heading">CRM connection &amp; demo ↗</a></div>
+<div class="metrics"><div><span>Total leads</span><strong id="total-count">0</strong></div><div><span>Selected for entry</span><strong id="selected-count">0</strong></div><div><span>Needs review</span><strong id="review-count">0</strong></div></div>
+  <section class="setup" aria-labelledby="setup-heading"><details><summary id="setup-heading">CRM connection &amp; recorded demo</summary>
+    
+    <div class="actions">
+      <div>
+        <label for="tabs">Chrome mein khula hua CRM tab</label>
+        <select id="tabs"></select>
+      </div>
+      <button id="refresh">Refresh tabs</button>
+      <button id="select">Select tab</button>
+    </div>
+    <p id="selected" class="help"></p>
+    <p>CRM ke Leads page se demo shuru karein. Ek baar Add Lead kholkar apni next real lead ka
+      <strong>name aur phone</strong> bharein aur
+      <strong>required fields aur product</strong> select karein. Batch mein neeche selected channel/product apply hoga. Agar CRM mein notes chahiye, notes field mein lead ki notes likhein.
+      Phir CRM mein bot ke <strong>Mark Save</strong> par click karein aur CRM ka Save button click karein.</p>
+    <button id="teach">Teach one entry</button>
+    <p id="workflow" class="help"></p></details>
+  </section>
+  <section class="settings" aria-labelledby="settings-heading">
+    <p class="eyebrow">02 / CONFIGURE</p><h2 id="settings-heading">Batch settings</h2><p class="help">Ye settings har selected lead par apply hongi.</p>
+    <div class="actions">
+      <div><label for="channel">Lead Channel</label><select id="channel"></select></div>
+      <div id="activity-field" hidden><label for="activity">Activity Type <span class="required">*</span></label><select id="activity"></select></div>
+      <div><label for="product">Product Type</label><select id="product"></select></div>
+    </div>
+    
+    <details class="optional" open><summary>Vehicle usage <span>Optional</span></summary><div class="field-grid">
+      <div><label for="load">Average Load (Kg)</label><select id="load"></select></div>
+      <div><label for="range">Average Range (KM)</label><select id="range"></select></div>
+      <div class="wide"><label for="segment">Segment</label><select id="segment"></select></div>
+    </div></details>
+    <details class="optional"><summary>Address <span>Optional</span></summary><div class="field-grid">
+      <div class="wide"><label for="pincode">Pincode</label><input id="pincode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="6-digit pincode"></div>
+      <div><label for="state">State</label><input id="state" placeholder="CRM ka exact state"></div>
+      <div><label for="city">City</label><input id="city" placeholder="CRM ka exact city"></div>
+    </div><p class="help">City aur State ka naam CRM ke option jaisa likhein. Blank fields demo ke according rahengi.</p></details>
+    <p class="help">Optional dropdown ko blank rakhne par recorded demo ki value use hogi.</p>
+  </section>
+  <section class="import" aria-labelledby="leads-heading">
+    <p class="eyebrow">01 / IMPORT</p><h2 id="leads-heading">Add your leads</h2>
+    <label for="data">Digital data paste karein</label>
+    <p class="help">Naya text paste karte hi purani draft ki jagah nayi list load hogi.</p>
+    <textarea placeholder="Rahul Sharma 9876543210&#10;Amit Kumar 9123456780 showroom visit" id="data" autocomplete="off" spellcheck="false"></textarea>
+    <div class="actions">
+      <button id="review">Nayi list load karein</button>
+    </div>
+    <hr><label for="photos">Or upload a lead sheet</label>
+    <input id="photos" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" multiple aria-describedby="photo-help">
+    <p class="help" id="photo-help">Local Windows scan · 15 MB per photo. Saaf, seedhi photo use karein. Handwriting ke names/numbers photo se match karke correct karein.</p>
+    <div id="photo-list" class="photos"></div>
+    <label for="scan-mode">Scan mode</label>
+    <select id="scan-mode">
+      <option value="handwritten">Handwritten / faint photo · Local AI</option>
+      <option value="printed">Printed text · Windows OCR</option>
+    </select>
+    <p class="help">Local AI ka model pehli baar download hota hai. Photo isi computer par process hoti hai.</p>
+    <button id="scan">Photos scan karein</button>
+    <p id="scan-status" role="status"></p>
+    <details><summary>Scanned text dekhein / correct karein</summary>
+      <label for="ocr-text">Scan se nikla text</label>
+      <textarea id="ocr-text" autocomplete="off" spellcheck="false"></textarea>
+      <button id="import-ocr">Corrected scan text se rows jodein</button>
+    </details>
+  </section>
+  <section class="review" aria-labelledby="review-heading">
+    <p class="eyebrow">03 / REVIEW</p><h2 id="review-heading">Check your lead list</h2>
+    <p class="help">Table mein name, phone aur notes edit karein. Checkbox wali rows CRM mein jayengi. Photo se aayi rows ko verify karke select karein.</p>
+    <div class="actions">
+      <button id="add-row">Blank row jodein</button>
+      <button id="select-ready">Valid rows select karein</button>
+      <button id="clear-selection">Selection hataayein</button>
+      <button id="deduplicate">Repeated rows hataayein</button>
+      <button id="clear-rows">Table clear karein</button>
+      <button id="preview">Preview first selected lead ↗</button>
+    </div>
+    <p id="count" role="status"></p>
+    <div id="empty-state" class="empty-state"><strong>Your lead list starts here</strong><p>Text paste karein ya photo upload karke scan karein.<br>Import hone par editable rows yahan dikhengi.</p></div><div class="table-wrap" tabindex="0" aria-label="Lead preview">
+      <table id="table" hidden>
+        <thead><tr><th scope="col">Select</th><th scope="col">Name</th><th scope="col">Phone</th>
+          <th scope="col">Notes</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <section class="run-card" aria-labelledby="run-heading">
+    <p class="eyebrow">04 / RUN</p><h2 id="run-heading">Ready for CRM</h2><p id="batch-summary" class="batch-summary"></p>
+    <label for="success">CRM ka exact save confirmation text</label>
+    <input id="success" aria-describedby="success-help" autocomplete="off" placeholder="Lead created successfully">
+    <p class="help" id="success-help">Wahi text daalein jo aapke CRM mein lead save hone ke baad dikhta hai.</p>
+    <div class="actions"><button class="primary" id="run">Start CRM entry →</button><button id="stop" disabled>Stop</button></div>
+    <p id="status" role="status">CRM tab select karein aur apni lead list import karein.</p>
+    <div id="resolve" class="actions" hidden>
+      <button id="found">Lead CRM mein mili</button>
+      <button id="missing">Lead CRM mein nahi mili</button>
+    </div>
+  </section>
+</main>
+<footer class="developer-signature">Designed &amp; Developed by <strong>nyrexDeveloper</strong><span aria-hidden="true"> · </span><span>Neeraj</span></footer>
+<dialog id="photo-dialog" aria-labelledby="photo-title">
+  <h2 id="photo-title">Photo verify karein</h2>
+  <div class="actions">
+    <div><label for="photo-zoom">Zoom</label><input id="photo-zoom" type="range" min="100" max="300" step="25" value="100"></div>
+    <button id="photo-close">Close photo</button>
+  </div>
+  <div id="photo-view"><img id="photo-large" alt="Selected photo for checking handwritten digits"></div>
+</dialog>
+<script src="panel.js"></script>
+
+</html>

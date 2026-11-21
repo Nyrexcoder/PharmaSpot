@@ -1,0 +1,19 @@
+{
+  "version": "2.4.0",
+  "at": "2026-10-27T17:15:10.931Z",
+  "exe": "PharmaSpotIndia-Setup-2.4.0-x64.exe",
+  "bytes": 142276845,
+  "sha256": "b7af334345252946d1ff727be9956861ba0f72a9682f587a4126d06d030477c7",
+  "allPackageHashesVerified": true,
+  "sourceMatchesBundle": true,
+  "privateKeyExcluded": true,
+  "automatedTests": 97,
+  "realWindowsDpapiTest": true,
+  "desktopStartup": true,
+  "browserTrialExpiryLogout": true,
+  "browserAnnualActivationAndLogin": true,
+  "browserAnnualExpiryLogout": true,
+  "ownerIssuerSignatureVerified": true,
+  "elevatedInstallTested": false,
+  "installerUnsigned": true
+}

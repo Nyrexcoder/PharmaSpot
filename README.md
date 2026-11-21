@@ -1,10 +1,17 @@
 
 # PharmaSpot Point of Sale
+
+## Customized India edition
+
+The customized offline medical-store edition is in [`india/`](india/README.md). It adds batch inventory, purchases, vendor/customer ledgers, Indian tax invoices, loose-unit sales, returns, secure staff accounts, reports and recovery workflows. Run `npm run start:web` for the local browser edition or see the India README for desktop setup, demonstration data, tests and operating boundaries. Original source files are retained; original NeDB records are not automatically migrated.
+
 ![GitHub package.json version](https://img.shields.io/github/package-json/v/drkNsubuga/PharmaSpot) ![GitHub all releases](https://img.shields.io/github/downloads/drkNsubuga/PharmaSpot/total) [![Build](https://github.com/drkNsubuga/PharmaSpot/actions/workflows/build.yml/badge.svg)](https://github.com/drkNsubuga/PharmaSpot/actions/workflows/build.yml) [![Release](https://github.com/drkNsubuga/PharmaSpot/actions/workflows/release.yml/badge.svg)](https://github.com/drkNsubuga/PharmaSpot/actions/workflows/release.yml) [![GitHub issues](https://img.shields.io/github/issues/drkNsubuga/PharmaSpot)](https://github.com/drkNsubuga/PharmaSpot) [![License](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/drkNsubuga/PharmaSpot/blob/main/LICENSE)
 
 ![PharmaSpot Logo](assets/images/logo.svg)
 
 PharmaSpot is a cross-platform Point of Sale system designed for pharmacies and built to streamline operations and enhance customer service.
+
+The upstream download/login instructions below describe the original legacy app. The customized India edition starts with `npm run start:web` and requires your own owner account; it has no production default password.
 
 ## Features
 
@@ -88,3 +95,15 @@ Pull requests are welcome. For major changes, please open an issue first to disc
 ## License
 
 PharmaSpot Point of Sale is licensed under the [MIT License](https://github.com/drkNsubuga/PharmaSpot/blob/main/LICENSE).
+
+POS: enlarged medicine images, FEFO batch MRP per base unit and strip, and cart rates/amounts. Focus the scan field (F2); keyboard/USB scanners configured with an Enter suffix add the barcode match. Repeat scans increment the existing line in its selected unit, with stock checks. Unknown/inactive/ambiguous barcodes show an error. Physical scanner hardware has not been verified.
+
+Checkout: customer suggestions by name/mobile, inline customer creation with required name and 10-digit mobile (+91 accepted), normalized duplicate mobile protection, single payment method and optional reference. Customer creation, payment and sale commit atomically; retries are idempotent. Settings > Default invoice print size selects A4 or 80 mm; saving a bill opens that preview. Enter in the preview opens the print dialog. Physical printers remain an acceptance check.
+
+Returns now use a keyboard-accessible searchable invoice selector (invoice / supplier bill number, customer or vendor name, mobile); only 12 suggestions render at once. Financial entries retain UTC `at` timestamps alongside business dates and display in IST. Historical timestamps are recovered from recorded audit/billing links when available; unknown times remain marked unavailable. Reports & registers includes date/cashier filters, original-billing Cash/UPI/Card/Bank receipts, new credit sales, subsequent ledger collections/refunds, daily and invoice-level registers, as-of customer outstanding balances (all cashiers), pagination and full CSV export. Return credits and paid refunds remain distinct; later ledger payments are not allocated to individual invoices.
+
+Return notes (customer credit notes and supplier debit notes) open in the saved default A4/80 mm format, with both format buttons in the preview. Temporary switching leaves the saved preference unchanged; Enter and Print use the visible format. The 80 mm note uses compact medicine/quantity/credit columns with tax details under each medicine.
+
+POS stock cards show red expired-unit warnings, gray disabled cards when no unexpired stock is available, and orange low-stock warnings at or below each medicine's Minimum stock threshold. Expired units never count toward available stock. Mixed expired/fresh stock remains saleable only from valid batches.
+
+The India edition now has medicine/retail product types, configurable categories and package units, explicit expiry policy, mixed-product purchases/billing/returns, and product CSV filters. See india/PRODUCTION-READINESS.md for measured validation and outstanding release acceptance.

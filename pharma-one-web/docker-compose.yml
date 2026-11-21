@@ -1,0 +1,158 @@
+x-app: &app
+  build:
+    context: .
+    target: runtime
+  restart: unless-stopped
+  init: true
+  environment: &environment
+    APP_NAME: Pharma One
+    APP_ENV: production
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Set a stable APP_KEY in Dokploy Environment}
+    APP_URL: ${APP_URL:?Set your public HTTPS domain}
+    APP_LOCALE: en
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: warning
+    DB_CONNECTION: mysql
+    DB_HOST: db
+    DB_PORT: "3306"
+    DB_DATABASE: ${DB_DATABASE:-pharma_one}
+    DB_USERNAME: ${DB_USERNAME:-pharma_one}
+    DB_PASSWORD: ${DB_PASSWORD:?Set a strong database password}
+    SESSION_DRIVER: database
+    SESSION_ENCRYPT: "true"
+    SESSION_SECURE_COOKIE: "true"
+    SESSION_HTTP_ONLY: "true"
+    SESSION_SAME_SITE: lax
+    SESSION_LIFETIME: "120"
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    MAIL_MAILER: smtp
+    PHARMA_SIGNING_NODE: /usr/local/bin/node
+    PHARMA_SIGNING_KEY: /var/lib/pharma/private/signing-private.pem
+    PHARMA_SIGNING_KEY_B64: ${PHARMA_SIGNING_KEY_B64:-}
+    PHARMA_PUBLIC_KEY: /var/www/html/docker/licence-public.pem
+    PHARMA_DESKTOP_VERSION: ${PHARMA_DESKTOP_VERSION:-2.7.1}
+    PHARMA_DOWNLOAD_PATH: /var/lib/pharma/downloads/PharmaOne-Setup-${PHARMA_DESKTOP_VERSION:-2.7.1}-x64.exe
+    PHARMA_INSTALLER_SHA256: ${PHARMA_INSTALLER_SHA256:-}
+    TRUSTED_PROXIES: "*"
+    TZ: UTC
+  volumes:
+    - app-storage:/var/www/html/storage
+    - licence-secrets:/var/lib/pharma/private
+    - installer-downloads:/var/lib/pharma/downloads
+  networks:
+    - backend
+  security_opt:
+    - no-new-privileges:true
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-pharma_one}
+      MYSQL_USER: ${DB_USERNAME:-pharma_one}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set a strong database password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set a different strong root password}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    networks:
+      - backend
+    healthcheck:
+      test: [CMD-SHELL, 'MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}" --execute="SELECT 1" >/dev/null 2>&1']
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 40s
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+  migrate:
+    <<: *app
+    environment:
+      <<: *environment
+      PHARMA_OWNER_EMAIL: ${PHARMA_OWNER_EMAIL:-}
+      PHARMA_OWNER_NAME: ${PHARMA_OWNER_NAME:-Pharma One Admin}
+      PHARMA_OWNER_PHONE: ${PHARMA_OWNER_PHONE:-}
+      PHARMA_OWNER_PASSWORD: ${PHARMA_OWNER_PASSWORD:-}
+    restart: "no"
+    command: [migrate]
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    <<: *app
+    command: [app]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, php, docker/healthcheck.php]
+      interval: 20s
+      timeout: 8s
+      retries: 5
+      start_period: 30s
+
+  web:
+    build:
+      context: .
+      target: web
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777,size=64m
+    expose:
+      - "8080"
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - backend
+      - dokploy
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/nginx-health]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options: {max-size: 10m, max-file: "3"}
+
+  scheduler:
+    <<: *app
+    command: [scheduler]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 70s
+
+  worker:
+    <<: *app
+    command: [worker]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 90s
+
+networks:
+  backend:
+    driver: bridge
+  dokploy:
+    external: true
+    name: ${DOKPLOY_NETWORK:-dokploy-network}
+
+volumes:
+  mysql-data:
+  app-storage:
+  licence-secrets:
+  installer-downloads:

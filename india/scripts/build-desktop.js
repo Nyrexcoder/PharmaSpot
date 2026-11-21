@@ -1,0 +1,27 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),{execFileSync}=require('node:child_process');
+const root=path.resolve(__dirname,'..'),version=require('../package.json').version;
+const release=path.join(root,'release'),bundle=path.join(release,`PharmaOne-${version}-win32-x64`),app=path.join(bundle,'app'),source=path.join(root,'node_modules/electron/dist');
+for(const dir of [root,path.join(root,'public')])for(const name of fs.readdirSync(dir))if(name.endsWith('.js'))new (require('node:vm').Script)(fs.readFileSync(path.join(dir,name),'utf8'),{filename:name});
+if(process.platform!=='win32')throw Error('Windows desktop build requires Windows');
+if(fs.existsSync(bundle))throw Error('Release already exists; choose a new version or preserve/archive the existing release first');
+if(fs.readFileSync(path.join(source,'version'),'utf8').trim()!=='45.0.0')throw Error('Unexpected Electron runtime version');
+fs.mkdirSync(app,{recursive:true});fs.cpSync(source,app,{recursive:true});fs.renameSync(path.join(app,'electron.exe'),path.join(app,'PharmaOne.exe'));
+const brandTool=require('./build-brand-assets');execFileSync(brandTool,['stamp',path.join(app,'PharmaOne.exe'),path.join(root,'public/branding/pharma-one.ico')],{stdio:'inherit',windowsHide:true});
+const code=path.join(app,'resources/app');fs.mkdirSync(code,{recursive:true});
+fs.copyFileSync(path.join(root,'licence-public.pem'),path.join(code,'licence-public.pem'));
+const compiler=path.join(process.env.WINDIR||'C:\\Windows','Microsoft.NET','Framework64','v4.0.30319','csc.exe');
+execFileSync(compiler,['/nologo','/target:exe',`/out:${path.join(root,'licence-protect.exe')}`,'/reference:System.Security.dll',path.join(__dirname,'LicenceProtect.cs')],{stdio:'inherit',windowsHide:true});
+fs.copyFileSync(path.join(root,'licence-protect.exe'),path.join(code,'licence-protect.exe'));
+fs.copyFileSync(path.join(root,'../LICENSE'),path.join(code,'LICENSE'));
+fs.writeFileSync(path.join(bundle,'ATTRIBUTION.txt'),'Based on PharmaSpot by Nsubuga Derrick (MIT). Original copyright/license included in app/resources/app/LICENSE. Electron and Chromium licenses are included with the runtime.\n');
+for(const name of fs.readdirSync(root))if(name.endsWith('.js')||name==='public')fs.cpSync(path.join(root,name),path.join(code,name),{recursive:true});
+fs.writeFileSync(path.join(code,'package.json'),JSON.stringify({name:'pharmaspot-india',productName:'Pharma One',version,private:true,main:'desktop.js'},null,2));
+fs.writeFileSync(path.join(bundle,'Install-PharmaSpotIndia.cmd'),'@echo off\r\npowershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "%~dp0Install-PharmaSpotIndia.ps1"\r\nif errorlevel 1 pause\r\n');
+fs.copyFileSync(path.join(__dirname,'install-desktop.ps1'),path.join(bundle,'Install-PharmaSpotIndia.ps1'));
+fs.copyFileSync(path.join(root,'PRODUCTION-READINESS.md'),path.join(bundle,'RELEASE-NOTES.md'));
+fs.writeFileSync(path.join(bundle,'README.txt'),`Pharma One ${version} - Windows x64\r\nExtract this entire ZIP before running.\r\nInstall: run Install-PharmaSpotIndia.cmd (per-user; no administrator required).\r\nPortable: run app\\PharmaOne.exe directly. Node.js is bundled.\r\nStore files are kept separately under %LOCALAPPDATA%\\PharmaSpotIndia unless configured.\r\nExisting store accounts and backups are preserved during program upgrades.\r\nFrom the application menu, sign in as owner and choose a data folder to copy/open another store.\r\nThe release is unsigned. No printer/scanner hardware tests were performed.\r\n`);
+const hashes={version,electron:'45.0.0',files:{}};function walk(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,item.name);if(item.isDirectory())walk(file);else hashes.files[path.relative(bundle,file).replaceAll('\\','/')]=crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');}}walk(bundle);fs.writeFileSync(path.join(bundle,'SHA256.json'),JSON.stringify(hashes,null,2));
+if(process.env.PHARMASPOT_SETUP_ONLY==='1'){console.log(JSON.stringify({bundle,version}));process.exit(0);}
+const zip=bundle+'.zip';execFileSync('powershell.exe',['-NoProfile','-Command',`Compress-Archive -LiteralPath '${bundle.replaceAll("'","''")}' -DestinationPath '${zip.replaceAll("'","''")}' -CompressionLevel Optimal`],{stdio:'inherit'});
+const digest=crypto.createHash('sha256').update(fs.readFileSync(zip)).digest('hex');fs.writeFileSync(zip+'.sha256',digest+'  '+path.basename(zip)+'\n');console.log(JSON.stringify({bundle,zip,sha256:digest},null,2));

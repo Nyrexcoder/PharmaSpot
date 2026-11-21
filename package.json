@@ -8,7 +8,7 @@
   "credits": "electronjs.org",
   "license": "MIT",
   "private": true,
-  "main": "start.js",
+  "main": "india/desktop.js",
   "build": {
     "appId": "com.patternsdigital.pharmaspot",
     "directories": {
@@ -94,11 +94,16 @@
     "electron": "cross-env NODE_ENV=dev nodemon --exec \"\"electron .\"\"",
     "electron-build": "electron-builder",
     "package-win": "electron-packager . PharmaSpot --overwrite --asar=false --platform=win32 --arch=x64 --icon=assets/images/icon.ico --prune=true --out=release-builds --version-string.ProductName=\"PharmaSpot\"",
-    "start": "electron-forge start",
+    "start": "node india/server.js",
+    "start:desktop": "npm --prefix india run desktop",
+    "start:web": "node india/server.js",
+    "start:demo": "node india/demo.js",
+    "start:legacy": "electron start.js",
     "package": "electron-forge package",
     "make": "electron-forge make",
     "publish": "electron-forge publish",
-    "test": "jest"
+    "test": "node --test india/test/*.test.js",
+    "test:legacy": "jest"
   },
   "browserslist": {
     "production": [

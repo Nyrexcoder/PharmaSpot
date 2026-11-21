@@ -1,0 +1,13 @@
+node_modules/
+.local-data/
+.demo-data/
+.qa-data/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+.build-cache/
+release/
+
+.seller-private/
+licence-protect.exe

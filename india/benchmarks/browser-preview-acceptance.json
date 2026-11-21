@@ -1,0 +1,15 @@
+{
+  "tests": 107,
+  "preview": "http://127.0.0.1:3213/",
+  "syntheticDataOnly": true,
+  "exeUnchanged": true,
+  "fullscreenAndEscapeVerified": true,
+  "twentyItemPinnedFooterVerified": true,
+  "customShortcutPersistedAndExecuted": true,
+  "hindiCaptions": 871,
+  "hindiInvoiceWordsVerified": true,
+  "headerLanguagePersists": true,
+  "reasonBasedCancellationVerified": true,
+  "cancellationStockRestored": 3600,
+  "retainedPaymentCreditPaise": 20000
+}

@@ -1,0 +1,3 @@
+@props(['label','name','type'=>'text','value'=>null])
+@php($fieldId=$attributes->get('id',$name.'-'.Str::random(6)))
+<div class="field"><label for="{{ $fieldId }}">{{ $label }}</label>@if($type==='password')<div class="password-control">@endif<input id="{{ $fieldId }}" name="{{ $name }}" type="{{ $type }}" value="{{ $type==='password'?'':old($name,$value) }}" {{ $attributes->except('id') }}>@if($type==='password')<button class="password-toggle" type="button" data-password-toggle="{{ $fieldId }}" aria-controls="{{ $fieldId }}" aria-label="Show {{ $label }}" title="Show password" aria-pressed="false"><x-icon name="eye"/></button></div>@endif</div>

@@ -1,0 +1,5 @@
+@extends('layouts.public')
+@section('title','Forgot password · Pharma One')
+@section('content')
+<section class="auth-area auth-with-photo auth-login"><div class="auth-scene"><span class="eyebrow">ACCOUNT RECOVERY</span><h2>Get back to your store.</h2><p>Reset your portal password through your registered email.</p></div><div class="auth-card"><span class="eyebrow">FORGOT YOUR PASSWORD?</span><h1>Let's reset it.</h1><p>Enter your registered email. We will send a secure link to create a new password. The link expires in 60 minutes and can be used once.</p><form method="post" action="{{ route('password.email') }}">@csrf<x-field label="Registered email address" name="email" type="email" required maxlength="190" autocomplete="email" autofocus/><button class="button primary" type="submit"><x-icon name="mail"/>Send reset link</button></form><div class="auth-foot"><a class="text-link" href="{{ route('login') }}">Back to sign in</a> · <a class="text-link" href="/legal/contact">Contact support</a></div></div></section>
+@endsection

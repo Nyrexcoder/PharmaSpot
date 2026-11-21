@@ -1,0 +1,175 @@
+@media screen {
+  :root {
+    --action-blue: #235c9e;
+    --action-green: #187449;
+    --action-red: #a63143;
+    --action-purple: #6643a0;
+    --action-teal: #0c6c7b;
+    --action-amber: #92540e;
+    --action-slate: #4c6579;
+  }
+
+  body { background: linear-gradient(145deg,#e9f2fb,#f2f7fa 55%,#eaf5f3); }
+  .desktop-header .nav-meta { background: linear-gradient(110deg,#fff,#f2f8fd); }
+  body:not(.pos-focus) .top-shell:not(:has(.entry-mode)) { padding-top: var(--desktop-header-height,175px); }
+  body:not(.pos-focus) .top-shell main:not(.entry-mode) { padding: 12px clamp(14px,2vw,28px) 16px; }
+  .top-shell .page-head { margin-bottom: 8px; }
+  .top-shell .page-tabs { margin-bottom: 8px; }
+  .top-shell #page-content .panel { margin-bottom: 10px; border-color: #cddde8; box-shadow: 0 2px 6px #24476612; }
+  .top-shell #page-content .panel > h2:first-child { margin-top: 0; }
+  .top-shell .cards { gap: 10px; margin-bottom: 12px; }
+  .top-shell .dashboard-welcome { min-height: 0; padding: 12px 16px; margin-bottom: 10px; }
+  .top-shell .dashboard-welcome .pharmacy-art { max-height: 105px; }
+  .top-shell .panel .empty { padding: 16px 12px; }
+  .top-shell .table-wrap thead th { background: #e0edf7; color: #244969; }
+  .top-shell .table-wrap tbody tr:nth-child(even):not(.row-selected) td { background: #f6fafd; }
+  .top-shell .table-wrap tbody tr:hover:not(.row-selected) td { background: #edf6fc; }
+  .register-result-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 5px; }
+  .register-result-head .bulk-toolbar { justify-content: flex-end; gap: 8px; margin: 0; }
+  .register-result-head .bulk-toolbar button { --button-height: 34px; }
+  .entry-title { background: linear-gradient(105deg,#214965,#2c6584); }
+  .entry-tools,.entry-footer { background: #e6eff8; }
+  body:has(.entry-mode) #toast { top: 8px; bottom: auto; }
+
+  .primary-nav { background: #eaf2f9; }
+  .primary-nav button {
+    border-color: color-mix(in srgb,var(--nav-accent) 30%,#dce8f0);
+    background: linear-gradient(#fff,var(--nav-tint));
+    box-shadow: 0 2px 0 color-mix(in srgb,var(--nav-accent) 30%,#d0dce5);
+  }
+  .primary-nav button.active { color: var(--nav-accent); box-shadow: 0 2px 0 var(--nav-accent), inset 0 0 0 1px var(--nav-line); }
+  .primary-nav button:active { transform: translateY(2px); box-shadow: inset 0 2px 3px #20384e26; }
+  .nav-compact .primary-nav button { min-height: 39px; }
+  :is(#app,#modal) button kbd {
+    display: inline-block;
+    flex: 0 0 auto;
+    border: 1px solid #b6cedf;
+    border-radius: 4px;
+    padding: 2px 4px;
+    margin: 0;
+    background: #f5faff;
+    color: #244c6c;
+    font-size: 10px;
+    line-height: 1.1;
+    opacity: 1;
+  }
+  #modal[open] .dialog-form + .toolbar, #modal[open] .return-print-toolbar { flex-wrap: wrap; }
+
+  :is(#app,#modal) button:where([data-action],[data-finance-action],[data-master-page],[type="submit"],[data-barcode-scan],.primary,.pagination button):where(:not(.nav-collapse,.password-toggle,.image-button,.pos-product,.ui-icon-only)),
+  .support-card {
+    --action-color: var(--action-slate);
+    --face-top: #fff;
+    --face-bottom: #e5eef5;
+    color: #223f56;
+    border: 1px solid color-mix(in srgb,var(--action-color) 38%,#dce7ee);
+    border-radius: 6px;
+    background: linear-gradient(var(--face-top),var(--face-bottom));
+    box-shadow: 0 2px 0 color-mix(in srgb,var(--action-color) 54%,#b9c9d6), 0 3px 5px #233c531c;
+    transition: transform 90ms ease,box-shadow 90ms ease,filter 90ms ease;
+    min-height: var(--button-height,40px);
+    padding: var(--button-padding-block,7px) var(--button-padding-inline,12px);
+    line-height: 1.35;
+    column-gap: 8px;
+    font-weight: 600;
+  }
+  :is(#app,#modal) button:is(.primary,[data-action="checkout"],[data-action="payment"],[data-action="close-counter"]):not(.pos-product),
+  :is(#app,#modal) button[type="submit"] {
+    --action-color: var(--action-green);
+    --face-top: color-mix(in srgb,var(--action-color) 89%,white);
+    --face-bottom: color-mix(in srgb,var(--action-color) 87%,black);
+    color: white;
+  }
+  :is(#app,#modal) button:is([data-action="medicine"],[data-action="purchase"],[data-action="party"],[data-action="user"],[data-action="purchase-add"],[data-action="product-entry-add"],[data-action="navigate-sale"]) {
+    --action-color: var(--action-blue);
+    --face-top: #f4faff;
+    --face-bottom: #d5eaff;
+    color: #19477b;
+  }
+  :is(#app,#modal) button:is([data-action="transfer-import"],[data-action="transfer-template"],[data-action="restore"],[data-action="shortcut-defaults"]) {
+    --action-color: var(--action-purple);
+    --face-top: #fbf7ff;
+    --face-bottom: #eadcf8;
+    color: #513181;
+  }
+  :is(#app,#modal) button:is([data-action*="export"],[data-action="backup"],[data-action="print"],[data-action="transfer-product-ids"],[data-finance-action="export"]) {
+    --action-color: var(--action-teal);
+    --face-top: #f0feff;
+    --face-bottom: #cfeef1;
+    color: #125765;
+  }
+  :is(#app,#modal) button:is([data-action="hold"],[data-action="holds"],[data-action="return"],[data-action="adjustment"],[data-action="expense"],[data-action="closing"]) {
+    --action-color: var(--action-amber);
+    --face-top: #fff9ed;
+    --face-bottom: #f9e3b8;
+    color: #744709;
+  }
+  :is(#app,#modal) button:is(.danger,[data-action*="remove"],[data-action="cancel-invoice"],[data-action="logout"]) {
+    --action-color: var(--action-red);
+    --face-top: #fff7f7;
+    --face-bottom: #f8dbe0;
+    color: #892f40;
+  }
+  :is(#app,#modal) button:is([data-action],[data-finance-action],[data-master-page],[type="submit"],[data-barcode-scan],.primary,.pagination button):not(:disabled,.nav-collapse,.password-toggle,.image-button,.pos-product,.ui-icon-only):hover,
+  .support-card:hover { filter: brightness(1.035); }
+  :is(#app,#modal) button:is([data-action],[data-finance-action],[data-master-page],[type="submit"],[data-barcode-scan],.primary,.pagination button):not(:disabled,.nav-collapse,.password-toggle,.image-button,.pos-product,.ui-icon-only):active,
+  .support-card:active { transform: translateY(2px); box-shadow: inset 0 2px 4px #21374c45; }
+  :is(#app,#modal) button:disabled { opacity: .52; }
+  :is(#app,#modal) :is(.actions,.toolbar,.pagination,.entry-actions,.table-actions) { gap: 8px; }
+  .table-actions { display: flex; align-items: center; flex-wrap: wrap; }
+  .table-actions > button { white-space: nowrap; }
+  .top-shell :is(.page-head .actions,.panel-head,.entry-footer,.pos-checkout-footer) button { --button-height: 42px; }
+  :is(#app,#modal) :is(.entry-grid,.table-wrap,.pagination) button { --button-height: 36px; --button-padding-block: 5px; --button-padding-inline: 10px; }
+  .top-shell .entry-grid button[data-barcode-scan] { --button-padding-inline: 8px; }
+  .top-shell .entry-title button { --button-height: 36px; }
+  .entry-grid tbody tr:focus-within { background: #dbeefc; }
+  .pos-products .pos-product { box-shadow: 0 2px 0 #c3d6e2,0 4px 7px #223e5217; }
+  .pos-products .pos-product:not(:disabled):active { transform: translateY(2px); box-shadow: inset 0 2px 4px #21374c36; }
+  .page-tabs > [role="tab"][aria-selected="true"] { background: linear-gradient(#fff,#e1eef8); box-shadow: 0 2px 0 #b1c8da; }
+
+  .app-version { display: inline-flex; align-items: center; gap: 4px; padding: 1px 6px; border: 1px solid #c9deef; border-radius: 4px; background: #eaf4fc; color: #204e75; font-size: 12px; white-space: nowrap; }
+  .settings-panel > h2 { margin: 0 0 10px; }
+  .settings-section { margin: 8px 0; border: 1px solid #ccdeea; border-radius: 6px; background: #f9fcfe; }
+  .settings-section > summary { padding: 10px 12px; background: #e4eff8; color: #254a6b; border-radius: 5px; font-weight: 650; cursor: pointer; }
+  .settings-section[open] > summary { border-bottom: 1px solid #ccdeea; border-radius: 5px 5px 0 0; }
+  .settings-section-body { padding: 10px 12px; }
+  .settings-section-body > .fields,.settings-section-body > .shortcut-fields { margin: 0; }
+  .settings-section-body .image-editor { margin: 0 0 10px; padding: 8px; }
+  .settings-section-body .image-preview { width: 76px; height: 64px; }
+  .settings-actions { display: flex; flex-wrap: wrap; gap: 10px; position: sticky; bottom: 0; z-index: 3; padding: 8px; border-top: 1px solid #cddde8; background: #f3f8fc; }
+  .shortcuts-panel .shortcut-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,285px),1fr)); gap: 10px; }
+  .shortcuts-panel .shortcut-setting { padding: 8px; background: white; }
+  .shortcuts-panel .shortcut-setting > div { flex-wrap: wrap; align-items: center; }
+  .shortcuts-panel .shortcut-setting input { min-width: 0; width: 100%; flex: 1 0 min(100%, 176px); }
+  .support-card { padding: 12px; }
+  .support-card.support-whatsapp { --action-color: var(--action-green); --face-bottom: #def2e8; }
+  .support-card[href^="tel:"] { --action-color: var(--action-blue); --face-bottom: #dfedfc; }
+  .support-card[href^="mailto:"] { --action-color: var(--action-purple); --face-bottom: #efe5fa; }
+
+  @media (min-width: 1050px) {
+    #page-content:has(>.page-tabs[data-tab-group="settings"]) { display: grid; grid-template-columns: 205px minmax(0,1fr); gap: 10px; align-items: start; }
+    #page-content > .page-tabs[data-tab-group="settings"] {
+      position: sticky;
+      top: calc(var(--desktop-header-height,175px) + 12px);
+      display: grid;
+      align-content: start;
+      gap: 6px;
+      padding: 7px;
+      margin: 0;
+      max-height: calc(100dvh - var(--desktop-header-height,175px) - 24px);
+      overflow: auto;
+    }
+    #page-content > .page-tabs[data-tab-group="settings"] > [role="tab"] {
+      justify-content: flex-start;
+      text-align: start;
+      min-width: 0;
+      min-height: 40px;
+      padding: 7px 10px;
+      white-space: normal;
+    }
+    #page-content > .page-tabs[data-tab-group="settings"] > [role="tab"]:focus-visible { outline-offset: -2px; }
+    .page-tabs[data-tab-group="settings"] ~ .page-tab-panel { min-width: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :is(#app,#modal) button,.support-card { transition: none; }
+  }
+}

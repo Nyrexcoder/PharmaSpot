@@ -1,0 +1,2 @@
+@props(['rows'])
+@if($rows->hasPages())<nav class="pager" aria-label="Results pages"><span>Page {{ $rows->currentPage() }} of {{ $rows->lastPage() }} · {{ $rows->total() }} records</span><div class="actions">@if($rows->previousPageUrl())<a class="button" href="{{ $rows->previousPageUrl() }}">Previous</a>@endif @if($rows->nextPageUrl())<a class="button" href="{{ $rows->nextPageUrl() }}">Next</a>@endif</div></nav>@endif

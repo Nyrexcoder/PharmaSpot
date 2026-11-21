@@ -1,0 +1,56 @@
+# Dependencies and generated frontend output
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+
+# Private deployment values; placeholder templates stay versioned.
+.env
+.env.*
+!.env.example
+!.env.*.example
+/auth.json
+*.private.*
+*.pem
+*.key
+*.p12
+*.pfx
+!/docker/licence-public.pem
+
+# Laravel runtime data: retain only the directory scaffold .gitignore files.
+/bootstrap/cache/*
+!/bootstrap/cache/.gitignore
+/storage/**
+!/storage/**/
+!/storage/**/.gitignore
+
+# Test caches, local databases and deployment artifacts
+/.phpunit.cache/
+/.phpunit.result.cache
+*.sqlite*
+*.db
+*.sql
+*.sql.gz
+*.log
+/backups/
+/deploy-assets/
+/output/
+/release/
+/tmp/
+*.zip
+*.exe
+__pycache__/
+*.py[cod]
+
+# Local tooling and editor state
+.phpactor.json
+Homestead.json
+Homestead.yaml
+/.fleet/
+/.idea/
+/.nova/
+/.vscode/
+/.zed/
+.DS_Store
+Thumbs.db

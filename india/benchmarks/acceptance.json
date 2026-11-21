@@ -1,0 +1,72 @@
+{
+  "at": "2026-10-27T16:27:46.690Z",
+  "version": "2.3.0",
+  "automatedTests": {
+    "passed": 88,
+    "failed": 0
+  },
+  "desktop": {
+    "ok": true,
+    "electron": "45.0.0",
+    "node": "24.22.0",
+    "sqlite": "3.53.4",
+    "screen": "login",
+    "integrity": "ok"
+  },
+  "installation": {
+    "isolated": true,
+    "existingStorePreserved": true
+  },
+  "browser": {
+    "tabSelectionAndMasterSearchSurviveRefresh": true,
+    "keyboardTabsVerified": true,
+    "categoryCreatedAndAvailableInProductEntry": true,
+    "customUnitPreserved": true,
+    "financeShowsSingleSelectedTable": true,
+    "customizedBackupRestoreVerified": true
+  },
+  "packageSha256": "d5b703a14f67e3e34a663a2735eed324fa78c5dbd88d32e47709d056bd419027",
+  "hardwareTests": "Deferred by user",
+  "invoiceRendering": {
+    "a4": true,
+    "thermal80mm": true,
+    "customerMobile": true,
+    "indianAmountWords": true,
+    "billingPaymentModesAndReferences": true,
+    "legacyPaymentLookup": true
+  },
+  "csvTransfers": {
+    "beforePurchaseCommit": {
+      "purchases": 7,
+      "batches": 7,
+      "stockUnits": 915,
+      "vendorBalance": 5000
+    },
+    "afterPurchaseCommit": {
+      "purchases": 8,
+      "stockIncrease": 31,
+      "invoiceTotal": 8000,
+      "paid": 1000,
+      "vendorBalance": 12000
+    },
+    "exports": {
+      "customers": {
+        "rows": 1,
+        "filtered": true
+      },
+      "vendors": {
+        "rows": 1,
+        "filtered": true
+      },
+      "purchases": {
+        "rows": 2,
+        "filtered": true
+      }
+    },
+    "templateDownloaded": true,
+    "automatedTests": {
+      "passed": 88,
+      "failed": 0
+    }
+  }
+}

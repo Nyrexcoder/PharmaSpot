@@ -1,0 +1,17 @@
+@extends('layouts.portal')
+@section('content')
+<div class="page-title"><div><h1>{{ $order->store_name }}</h1><p>Order {{ $order->id }}</p></div><span class="pill {{ $order->status }}">{{ ucfirst($order->status) }}</span></div>
+<div class="two-col"><section class="panel"><h2>Order details</h2><dl class="detail-list"><div><dt>Machine ID</dt><dd>{{ $order->machine_id }}</dd></div><div><dt>Plan term</dt><dd>{{ $order->years?$order->years.' years':'Lifetime' }}</dd></div><div><dt>Plan price</dt><dd>₹{{ number_format($order->subtotal_paise/100,2) }}</dd></div><div><dt>Coupon discount</dt><dd>₹{{ number_format($order->discount_paise/100,2) }}</dd></div><div><dt>Amount payable</dt><dd><strong>₹{{ number_format($order->amount_paise/100,2) }}</strong></dd></div><div><dt>Gateway</dt><dd>{{ ucfirst($order->gateway) }} · {{ $gatewayConfig['mode']??'test' }}</dd></div></dl>
+@if($licence)<h3>Activation key</h3><p class="muted">Valid {{ $licence->expires_at?'until '.$licence->expires_at->timezone('Asia/Kolkata')->format('d M Y, g:i a').' IST':'for lifetime' }} · {{ $licence->status }}</p><textarea id="issued-key" class="key-output" readonly spellcheck="false" aria-label="Activation key">{{ $licence->key }}</textarea><button type="button" data-copy="#issued-key">Copy activation key</button><p class="muted">Paste the complete key into Pharma One → Software licence → Activate.</p>
+@elseif($order->status==='pending')<div class="notice">Awaiting verified payment. A licence is issued after gateway confirmation.</div>
+@if(!$order->provider_order_id)<form method="post" action="{{ route('order.retry',$order) }}">@csrf<button class="primary">Create / retry checkout</button></form>
+@elseif($order->gateway==='razorpay')
+<button class="primary" type="button" id="pay-button">Pay ₹{{ number_format($order->amount_paise/100,2) }} <x-icon name="arrow"/></button>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>document.getElementById('pay-button').addEventListener('click',()=>{new Razorpay({key:@json($gatewayConfig['key_id']),order_id:@json($order->provider_order_id),name:'Pharma One',description:'Desktop software licence',prefill:{email:@json($order->customer_email),contact:@json($order->customer_phone)},handler:()=>document.getElementById('verify-payment').requestSubmit(),theme:{color:'#087f78'}}).open();});</script>
+@else
+<button class="primary" type="button" id="pay-button">Pay with Cashfree <x-icon name="arrow"/></button><script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script><script>document.getElementById('pay-button').addEventListener('click',()=>{Cashfree({mode:@json(($gatewayConfig['mode']??'test')==='live'?'production':'sandbox')}).checkout({paymentSessionId:@json($order->checkout_session),redirectTarget:'_self'});});</script>
+@endif
+<form id="verify-payment" method="post" action="{{ route('order.check',$order) }}">@csrf<button class="button blue" type="submit">Check payment status</button></form>
+@endif</section><section class="panel"><h2>What happens next?</h2><ul class="check-list"><li><x-icon name="check"/><div><strong>Payment is confirmed</strong><span>We verify the gateway status on the server.</span></div></li><li><x-icon name="check"/><div><strong>Your key appears here</strong><span>One successful order creates one machine-specific licence.</span></div></li><li><x-icon name="check"/><div><strong>Activate the desktop app</strong><span>Copy the key into your desktop Software licence screen.</span></div></li></ul></section></div>
+@endsection

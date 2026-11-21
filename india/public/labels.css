@@ -1,0 +1,79 @@
+.primary-nav button[data-page=labels] {
+  --nav-accent: #38589a;
+  --nav-tint: #edf3ff;
+  --nav-line: #c4d6f1;
+}
+.bill-terms {
+  margin: 12px 0;
+  padding-top: 8px;
+  border-top: 1px solid #c9d7e2;
+}
+.bill-terms > div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.invoice-codes {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 12px 0;
+}
+.invoice-codes figure { margin: 0; text-align: center; }
+.invoice-codes img { display: block; margin: 0 auto; background: white; }
+.invoice-barcode { width: min(90mm,100%); height: 14mm; }
+.thermal .invoice-barcode { width: min(66mm,100%); }
+.invoice-qr { width: 31mm; height: 31mm; }
+.label-workspace {
+  display: grid;
+  grid-template-columns: minmax(0,1.65fr) minmax(0,1fr);
+  align-items: start;
+  gap: 16px;
+}
+.label-workspace .panel { margin: 0; }
+.label-designer h3 { margin: 16px 0 8px; }
+.label-toggles { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 10px; }
+.label-toggles label { margin: 0; }
+.label-span { grid-column: 1 / -1; margin: 0; }
+[data-label-qty] { margin-top: 10px; max-width: 240px; }
+.label-output-actions { margin-top: 12px; }
+#label-queue ul { list-style: none; padding: 0; margin: 0; max-height: 230px; overflow: auto; }
+#label-queue li { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid #d7e2ec; }
+#label-queue li small { display: block; overflow-wrap: anywhere; }
+.label-preview-panel { min-width: 0; }
+.label-preview {
+  display: grid;
+  min-height: 175px;
+  max-height: 450px;
+  place-items: safe center;
+  overflow: auto;
+  padding: 16px;
+  border: 1px solid #c7d6e5;
+  border-radius: 9px;
+  background: repeating-linear-gradient(135deg,#eff4fa 0 10px,#e9f0f8 10px 20px);
+}
+.label-preview .product-label {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .45mm;
+  padding: .8mm 1mm;
+  overflow: hidden;
+  text-align: center;
+  color: #111;
+  background: white;
+  font: 8pt/1.15 'Segoe UI','Nirmala UI',sans-serif;
+  box-shadow: 0 2px 7px #233e6330;
+  outline: 1px dashed #91a5bc;
+}
+.label-preview .product-label > div { max-width: 100%; overflow-wrap: anywhere; }
+.label-preview .label-images { display: flex; align-items: center; justify-content: center; gap: 1mm; }
+.label-preview .label-images img { display: block; flex: none; background: white; }
+.label-preview .label-number { font-size: 6pt; }
+.label-preview .label-brand { display: flex; justify-content: center; align-items: center; gap: 1mm; width: 100%; min-width: 0; font-weight: 700; }
+.label-preview .label-brand img { max-width: 17mm; height: 4mm; object-fit: contain; flex: none; }
+.label-preview .label-brand .label-line { width: auto; min-width: 0; }
+.product-label .label-line { width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+#label-preview-error:empty { display: none; }
+@media (max-width: 900px) {
+  .label-workspace { grid-template-columns: minmax(0,1fr); }
+}

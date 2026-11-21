@@ -1,0 +1,35 @@
+{
+  "version": "2.5.0",
+  "name": "Pharma One",
+  "at": "2026-10-28T14:58:40.203Z",
+  "bytes": 158877867,
+  "sha256": "53092a6b0df77ccae8281b523e5dade80b9d24d5e9f72d00e6ea52083a1a0f7d",
+  "allPackageHashesVerified": true,
+  "sourceMatchesBundle": true,
+  "existingLicenceIdentityAndPublicKeyPreserved": true,
+  "privateKeyExcluded": true,
+  "tests": 97,
+  "desktopStartup": true,
+  "embeddedIconVerified": true,
+  "iconSizes": [
+    16,
+    24,
+    32,
+    48,
+    64,
+    128,
+    256
+  ],
+  "helpContacts": {
+    "email": "mailto:nyrexdeveloper@gmail.com",
+    "call": "tel:+918292816715",
+    "whatsapp": "https://wa.me/918292816715"
+  },
+  "credits": {
+    "developedBy": "nyrexDeveloper",
+    "poweredBy": "Eway tech international pvt. ltd"
+  },
+  "browserHelpVerified": true,
+  "unsigned": true,
+  "elevatedInstallTested": false
+}
