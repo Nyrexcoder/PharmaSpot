@@ -1,5 +1,18 @@
 # Pharma One — Dokploy deployment
 
+## Update: 5 December 2026 — CRM, support and wallet checkout
+
+Redeploy the updated source using the same environment, APP_KEY, signing identity and volumes. The one-shot `migrate` service applies `2026_12_05_000001_add_crm_and_admin_issuance` before app startup; do not run a database reset or import the UI test database.
+
+- **Admin > Licences > Create / renew licence:** choose an existing customer/partner/distributor/admin account and published plan. Payment modes are Razorpay, Cashfree, recipient's wallet, manual receipt with a reference, and complimentary without payment. A reason is mandatory. Gateway modes remain pending until provider verification. Complimentary orders show `issued`, ₹0 revenue, no paid timestamp, commissions or referral reward. Manual receipts use the published plan price and require the administrator to confirm funds were received; no gateway verification or seller commission is implied. Admin-created orders do not generate referral rewards.
+- **Wallet & payments:** customers, approved partners/distributors and admins can pay the full licence amount from their own available balance. Admin may debit the selected recipient's wallet when issuing on their behalf. Reserved payout funds are unavailable. Credits come from commissions or Admin > Wallet balances > Record an adjustment. This update does not add gateway wallet top-ups, wallet-to-wallet transfers or split wallet/gateway payments. Ledger debit and signing commit atomically; failed signing rolls the debit back. Retries use the same order rather than charging twice. Payouts remain for eligible sellers/admins.
+- **Admin > People & approvals:** create a CRM & support staff account, or assign the `crm` role to an existing verified user. Staff see only their assigned leads and tickets, with no financial/admin/checkout access. Admin controls assignment and reassignment. Only the existing admin routes can grant this role; public signup cannot.
+- **CRM & leads:** add a store/contact/source, assign staff, track new/contacted/demo/negotiation/won/lost stages, save conversation history and the next IST follow-up. Due filters and hourly reminders show follow-ups requiring attention. Winning a lead does not automatically issue a licence or create a portal account.
+- **Customer support:** customers and sellers open tickets and read/reply to their own threads. Admin sees all tickets and assigns CRM staff. Assigned staff reply and resolve/close tickets; a customer's new reply reopens the issue. Ticket messages are customer-visible, not internal private notes. No unsolicited WhatsApp/email messages are sent by this module.
+- Admin wallet balances, ledger and payout views show the linked user's name, email, mobile, role and account status instead of only IDs. Wallet accounts can be searched by name, email or mobile.
+
+Update validation: 34 local PHP/MySQL tests passed with 268 assertions, including debit/signing rollback, reserved-fund protection, duplicate payment/commission prevention, recipient ownership, paid/free accounting, staff privilege boundaries and support privacy. Five-role browser checks verified navigation, entry dialogs, customer-visible replies and mobile layout. Templates and routes cache successfully. No Docker build was used to validate this update, per the owner's request. The source-only update ZIP does not contain a new installer; keep the existing installer-download volume and desktop version.
+
 This package deploys the **Laravel website and customer/admin/partner/distributor portals**. It does not rebuild the Windows desktop installer. It uses PHP 8.4-FPM + Node 22, Nginx, MySQL 8.4, a queue worker and one Laravel scheduler.
 
 ## 1. Files and domain

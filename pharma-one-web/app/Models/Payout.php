@@ -6,6 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payout extends Model
 {
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+
     protected $attributes = ['status' => 'requested'];
 
     public $incrementing = false;

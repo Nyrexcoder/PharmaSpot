@@ -1,5 +1,7 @@
 # Pharma One website
 
+December 2026 update: admin licence issuance (gateway, wallet, manual receipt, complimentary), wallet checkout for customers and approved sellers, assigned CRM leads/follow-ups, restricted CRM/support staff and scoped customer support tickets. See README-DOKPLOY.md for migration and operation details. The update is verified with local PHP/MySQL tests and browser checks; no Docker build is required for these checks.
+
 Laravel 12, PHP 8.2+, MySQL 8 or compatible MariaDB, Node.js 22+ for the Ed25519 signer. The local preview uses the existing XAMPP MySQL-compatible server and a separate database named pharma_one_portal.
 
 ## Local preview

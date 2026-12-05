@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Licence;
 use App\Models\Order;
 use App\Models\Plan;
+use App\Models\Wallet;
 use App\Services\OrderService;
 use App\Services\PaymentGateway;
 use App\Services\Platform;
@@ -22,6 +23,7 @@ class CommerceController extends Controller
             'gateways' => collect(['razorpay', 'cashfree'])->filter(fn ($g) => ! empty($platform->gateway($g)['enabled'])),
             'coupons' => Coupon::where('user_id', $request->user()->id)->where('enabled', true)->get(),
             'customers' => Customer::where('owner_id', $request->user()->id)->get(),
+            'wallet' => Wallet::firstOrCreate(['user_id' => $request->user()->id]),
         ]);
     }
 
@@ -30,9 +32,14 @@ class CommerceController extends Controller
         $input = $request->validate(['plan_id' => 'required|integer|exists:plans,id',
             'machine_id' => ['required_without:customer_id', 'nullable', 'regex:/^[a-fA-F0-9]{32}$/'],
             'store_name' => 'required_without:customer_id|nullable|string|max:160', 'customer_id' => 'nullable|integer',
-            'gateway' => ['required', Rule::in(['razorpay', 'cashfree'])], 'coupon' => 'nullable|string|max:32',
+            'gateway' => ['required', Rule::in(['razorpay', 'cashfree', 'wallet'])], 'coupon' => 'nullable|string|max:32',
             'request_id' => 'required|uuid']);
         $order = $orders->create($request->user(), $input);
+        if ($order->gateway === 'wallet') {
+            $orders->payWallet($order, $request->user());
+
+            return redirect()->route('order.show', $order)->with('status', 'Wallet payment completed. Licence issued.');
+        }
         try {
             $gateway->start($order);
         } catch (\Throwable) {
@@ -55,10 +62,16 @@ class CommerceController extends Controller
             'licence' => Licence::where('order_id', $order->id)->first()]);
     }
 
-    public function retry(Request $request, Order $order, PaymentGateway $gateway)
+    public function retry(Request $request, Order $order, PaymentGateway $gateway, OrderService $orders)
     {
         $this->authorizeOrder($request, $order);
-        $gateway->start($order);
+        if ($order->gateway === 'wallet') {
+            abort_unless($order->user_id === $request->user()->id, 403);
+            $orders->payWallet($order, $request->user());
+        } else {
+            abort_unless(in_array($order->gateway, ['razorpay', 'cashfree']), 422);
+            $gateway->start($order);
+        }
 
         return back();
     }
@@ -66,6 +79,7 @@ class CommerceController extends Controller
     public function reconcile(Request $request, Order $order, PaymentGateway $gateway)
     {
         $this->authorizeOrder($request, $order);
+        abort_unless(in_array($order->gateway, ['razorpay', 'cashfree']), 422);
         try {
             $gateway->reconcile($order);
         } catch (\Throwable) {
@@ -89,6 +103,6 @@ class CommerceController extends Controller
         $path = config('pharma.download_path');
         abort_unless(is_file($path), 503, 'Installer is being prepared. Contact support.');
 
-        return response()->download($path,'PharmaOne-Setup-'.config('pharma.desktop_version').'-x64.exe');
+        return response()->download($path, 'PharmaOne-Setup-'.config('pharma.desktop_version').'-x64.exe');
     }
 }

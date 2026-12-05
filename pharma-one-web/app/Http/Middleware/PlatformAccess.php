@@ -28,6 +28,12 @@ class PlatformAccess
         if ($role === 'seller') {
             abort_unless($user->seller() || $user->role === 'admin', 403);
         }
+        if ($role === 'crm') {
+            abort_unless(in_array($user->role, ['admin', 'crm']), 403);
+        }
+        if ($role === 'buyer') {
+            abort_unless(in_array($user->role, ['customer', 'admin']) || $user->seller(), 403);
+        }
 
         return $next($request);
     }

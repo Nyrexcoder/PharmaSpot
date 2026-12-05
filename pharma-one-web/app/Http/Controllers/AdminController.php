@@ -13,17 +13,52 @@ use App\Models\Plan;
 use App\Models\User;
 use App\Models\Wallet;
 use App\Models\WalletEntry;
+use App\Services\OrderService;
+use App\Services\PaymentGateway;
 use App\Services\Platform;
 use App\Services\WalletService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\Process\Process;
 
 class AdminController extends Controller
 {
+    public function issueLicence(Request $request, OrderService $orders, PaymentGateway $gateway)
+    {
+        $input = $request->validate(['user_id' => 'required|integer|exists:users,id', 'plan_id' => 'required|integer|exists:plans,id',
+            'machine_id' => ['required', 'regex:/^[a-fA-F0-9]{32}$/'], 'store_name' => 'required|string|max:160',
+            'payment_mode' => ['required', Rule::in(['razorpay', 'cashfree', 'wallet', 'manual', 'complimentary'])],
+            'reference' => 'required_if:payment_mode,manual|nullable|string|min:3|max:190', 'reason' => 'required|string|min:5|max:2000', 'request_id' => 'required|uuid']);
+        $buyer = User::whereKey($input['user_id'])->where('enabled', true)->whereIn('role', ['customer', 'partner', 'distributor', 'admin'])->firstOrFail();
+        $order = $orders->issueByAdmin($request->user(), $buyer, $input);
+        if (in_array($order->gateway, ['razorpay', 'cashfree']) && $order->status === 'pending') {
+            try {
+                $gateway->start($order);
+            } catch (\Throwable) {
+                return redirect()->route('order.show', $order)->with('status', 'Order saved. Configure the gateway or retry to collect payment. No licence has been issued yet.');
+            }
+        }
+
+        return redirect()->route('order.show', $order)->with('status', in_array($order->status, ['paid', 'issued']) ? 'Licence issued and audit entry saved.' : 'Payment order ready. Licence follows successful payment.');
+    }
+
+    public function createStaff(Request $request, Platform $platform)
+    {
+        $data = $request->validate(['name' => 'required|string|max:120', 'email' => 'required|email|max:190|unique:users',
+            'phone' => ['required', 'regex:/^[6-9][0-9]{9}$/', 'unique:users'], 'password' => 'required|string|confirmed|min:12|max:128']);
+        $user = new User;
+        $user->forceFill(['name' => $data['name'], 'email' => strtolower($data['email']), 'phone' => $data['phone'], 'password' => Hash::make($data['password']),
+            'role' => 'crm', 'approval' => 'approved', 'email_verified_at' => now(), 'phone_verified_at' => now(), 'referral_code' => Str::upper(Str::random(10))])->save();
+        $platform->audit('staff.created', (string) $user->id, ['role' => 'crm']);
+
+        return back()->with('status', 'CRM & support staff account created. Share its login details securely.');
+    }
+
     public function importLicence(Request $request, Platform $platform)
     {
         $key = $request->validate(['key' => 'required|string|max:4096'])['key'];
@@ -56,9 +91,9 @@ class AdminController extends Controller
             'customers' => Customer::latest()->paginate(20),
             'orders' => Order::when($request->filled('q'), fn ($q) => $q->where('machine_id', 'like', '%'.$request->q.'%'))->latest()->paginate(20),
             'licences' => Licence::when($request->filled('q'), fn ($q) => $q->where('machine_id', 'like', '%'.$request->q.'%'))->latest()->paginate(20),
-            'wallets' => Wallet::orderByDesc('available_paise')->paginate(20),
-            'transactions' => WalletEntry::when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->integer('user_id')))->latest()->paginate(30)->withQueryString(),
-            'payouts' => Payout::latest()->paginate(20),
+            'wallets' => Wallet::with('user')->when($request->filled('q'), fn ($q) => $q->whereHas('user', fn ($u) => $u->where('name', 'like', '%'.$request->q.'%')->orWhere('email', 'like', '%'.$request->q.'%')->orWhere('phone', 'like', '%'.$request->q.'%')))->orderByDesc('available_paise')->paginate(20)->withQueryString(),
+            'transactions' => WalletEntry::with('user')->when($request->filled('user_id'), fn ($q) => $q->where('user_id', $request->integer('user_id')))->latest()->paginate(30)->withQueryString(),
+            'payouts' => Payout::with('user')->latest()->paginate(20),
             'coupons' => Coupon::latest()->paginate(20),
             'audit' => AuditLog::latest()->paginate(30),
             default => null,
@@ -72,8 +107,9 @@ class AdminController extends Controller
                     ->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))->count(),
                 'requested' => Payout::where('status', 'requested')->sum('amount_paise')],
             'distributors' => User::where('role', 'distributor')->where('enabled', true)->get(),
-            'users' => User::whereIn('role', ['partner', 'distributor'])->orderBy('name')->get(),
-            'recentEntries' => $section === 'wallets' ? WalletEntry::latest()->limit(30)->get() : collect(),
+            'users' => User::orderBy('name')->get(),
+            'licencePlans' => $section === 'licences' ? Plan::where('published', true)->get() : collect(),
+            'recentEntries' => $section === 'wallets' ? WalletEntry::with('user')->latest()->limit(30)->get() : collect(),
         ]);
     }
 
@@ -97,7 +133,7 @@ class AdminController extends Controller
 
     public function user(Request $request, User $user, Platform $platform)
     {
-        $input = $request->validate(['role' => ['required', Rule::in(['customer', 'partner', 'distributor', 'admin'])],
+        $input = $request->validate(['role' => ['required', Rule::in(['customer', 'partner', 'distributor', 'admin', 'crm'])],
             'approval' => ['required', Rule::in(['pending', 'approved', 'rejected'])],
             'distributor_id' => 'nullable|integer|exists:users,id', 'margin' => 'nullable|numeric|min:0|max:100']);
         DB::transaction(function () use ($request, $user, $input) {
@@ -179,11 +215,11 @@ class AdminController extends Controller
                 $platform->put($key, $input[$key] ?? null);
             }
             $platform->put('marg_price_paise', isset($input['marg_price']) ? (int) round($input['marg_price'] * 100) : null);
-            $platform->put('referral_reward_paise',(int) round($input['referral_reward'] * 100));
-            $platform->put('downloads_enabled',$request->boolean('downloads_enabled'));
+            $platform->put('referral_reward_paise', (int) round($input['referral_reward'] * 100));
+            $platform->put('downloads_enabled', $request->boolean('downloads_enabled'));
         }
-        $platform->audit('settings.updated',$type);
+        $platform->audit('settings.updated', $type);
 
-        return back()->with('status','Settings saved. Secrets are encrypted in the database.');
+        return back()->with('status', 'Settings saved. Secrets are encrypted in the database.');
     }
 }

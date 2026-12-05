@@ -40,6 +40,9 @@ class PaymentGateway
 
         return $lock->block(10, function () use ($order) {
             $order->refresh();
+            if ($order->status !== 'pending') {
+                return $order;
+            }
             if ($order->provider_order_id) {
                 return $order;
             }
@@ -166,7 +169,7 @@ class PaymentGateway
                 if ((int) round($amount * 100) >= $order->amount_paise) {
                     $this->orders->refund($order->provider_order_id);
                 } else {
-                    $this->platform->audit('refund.partial',$order->id,['requires_review' => true]);
+                    $this->platform->audit('refund.partial', $order->id, ['requires_review' => true]);
                 }
             }
         }

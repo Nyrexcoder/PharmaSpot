@@ -25,7 +25,7 @@ for folder in ['app', 'bootstrap', 'config', 'database', 'docker', 'private-tool
         if re.search(rb'(?m)^-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\r?$', source.read_bytes()):
             raise RuntimeError('Private key detected; packaging aborted')
         files.append((source, relative.as_posix()))
-for name in ['artisan', 'composer.json', 'composer.lock', 'Dockerfile', '.dockerignore', '.env.dokploy.example', 'docker-compose.yml', 'README-DOKPLOY.md', 'SETUP.md']:
+for name in ['artisan', 'composer.json', 'composer.lock', 'Dockerfile', '.dockerignore', '.gitignore', '.gitattributes', '.editorconfig', '.env.dokploy.example', 'docker-compose.yml', 'README-DOKPLOY.md', 'SETUP.md']:
     files.append((root / name, name))
 args.output.parent.mkdir(parents=True, exist_ok=True)
 with zipfile.ZipFile(args.output, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=6) as archive:

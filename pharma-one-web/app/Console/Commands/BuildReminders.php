@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Customer;
 use App\Models\Followup;
+use App\Models\Lead;
 use App\Models\Licence;
 use App\Models\Reminder;
 use App\Models\User;
@@ -55,6 +56,11 @@ class BuildReminders extends Command
                     continue;
                 }
                 $this->record([$item->user_id], 'followup:'.$item->id, 'Follow-up due', ($customer?->store_name ?? 'Customer').' · '.$item->note);
+            }
+        });
+        Lead::whereNotIn('status', ['won', 'lost'])->whereNotNull('next_at')->where('next_at', '<=', now())->chunkById(100, function ($leads) {
+            foreach ($leads as $lead) {
+                $this->record(array_filter([$lead->assigned_to]), 'crm:'.$lead->id.':'.$lead->next_at->getTimestamp(), 'CRM follow-up due', $lead->store_name.' · '.$lead->phone);
             }
         });
         $this->info('Reminders refreshed.');

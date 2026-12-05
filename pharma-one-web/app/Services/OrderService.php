@@ -31,7 +31,10 @@ class OrderService
             if ($user->role !== 'customer' && ! $seller && $user->role !== 'admin') {
                 abort(403, 'Seller account is awaiting approval.');
             }
-            $customer = isset($input['customer_id']) ? Customer::where('owner_id', $user->id)->findOrFail($input['customer_id']) : null;
+            if (! in_array($input['gateway'], ['razorpay', 'cashfree', 'wallet'])) {
+                throw ValidationException::withMessages(['gateway' => 'Choose an online gateway or your wallet.']);
+            }
+            $customer = ! empty($input['customer_id']) ? Customer::where('owner_id', $user->id)->findOrFail($input['customer_id']) : null;
             $machineId = strtoupper($customer?->machine_id ?? $input['machine_id']);
             $upline = $seller?->role === 'partner' && $seller->distributor_id ? User::whereKey($seller->distributor_id)->where('role', 'distributor')->where('approval', 'approved')->where('enabled', true)->first() : null;
             $rate = $seller ? ($seller->margin_bps ?? ($seller->role === 'partner' ? $plan->partner_bps : $plan->distributor_bps)) : 0;
@@ -67,7 +70,7 @@ class OrderService
             if ($currency !== 'INR' || $amount !== $order->amount_paise) {
                 throw new \RuntimeException('Payment amount or currency mismatch.');
             }
-            if ($order->status === 'paid') {
+            if (in_array($order->status, ['paid', 'issued'])) {
                 if ($order->payment_id !== $paymentId) {
                     throw new \RuntimeException('Order has a different successful payment.');
                 }
@@ -85,7 +88,8 @@ class OrderService
                 'machine_id' => $order->machine_id, 'customer' => $order->store_name, 'term' => $signed['term'],
                 'key' => $signed['key'], 'expires_at' => $signed['expiry']]);
             $machine->update(['expires_at' => $signed['expiry'], 'lifetime' => $signed['expiry'] === null]);
-            $order->update(['status' => 'paid', 'payment_id' => $paymentId, 'paid_at' => now()]);
+            $complimentary = $order->gateway === 'complimentary';
+            $order->update(['status' => $complimentary ? 'issued' : 'paid', 'payment_id' => $paymentId, 'paid_at' => $complimentary ? null : now()]);
             if ($order->coupon_id) {
                 Coupon::whereKey($order->coupon_id)->increment('uses');
             }
@@ -100,13 +104,71 @@ class OrderService
             }
             $buyer = User::findOrFail($order->user_id);
             $reward = (int) $this->platform->get('referral_reward_paise', 0);
-            if (! $order->seller_id && $buyer->referred_by && $reward > 0) {
+            if (! $complimentary && ! $order->issued_by && ! $order->seller_id && $buyer->referred_by && $reward > 0) {
                 Coupon::firstOrCreate(['user_id' => $buyer->referred_by, 'source_user_id' => $buyer->id],
                     ['code' => 'REF-'.Str::upper(Str::random(12)), 'discount_paise' => $reward, 'expires_at' => now()->addYear()]);
             }
             $this->platform->audit('order.fulfilled', $order->id, ['payment_id' => $paymentId]);
 
             return $licence;
+        }, 3);
+    }
+
+    public function payWallet(Order $requested, User $payer): Licence
+    {
+        abort_unless($payer->verified() && (in_array($payer->role, ['admin', 'customer']) || $payer->seller()), 403);
+
+        return DB::transaction(function () use ($requested, $payer) {
+            User::whereKey($payer->id)->lockForUpdate()->firstOrFail();
+            $order = Order::whereKey($requested->id)->lockForUpdate()->firstOrFail();
+            abort_unless($order->user_id === $payer->id && $order->gateway === 'wallet', 403);
+            if ($order->status === 'paid') {
+                return Licence::where('order_id', $order->id)->firstOrFail();
+            }
+            if ($order->status !== 'pending') {
+                throw ValidationException::withMessages(['wallet' => 'This order cannot be paid.']);
+            }
+            $wallet = $this->wallets->locked($payer->id);
+            if ($wallet->available_paise < $order->amount_paise) {
+                throw ValidationException::withMessages(['wallet' => 'Insufficient available wallet balance. Reserved payout funds cannot be spent. Ask admin to credit your wallet or use an online gateway for a new order.']);
+            }
+            $this->wallets->entry($payer->id, -$order->amount_paise, 0, 'purchase:'.$order->id, 'licence_payment', 'Licence purchased using wallet', $order->id);
+
+            return $this->fulfil($order->id, 'wallet:'.$order->id, $order->amount_paise, 'INR');
+        }, 3);
+    }
+
+    public function issueByAdmin(User $admin, User $buyer, array $input): Order
+    {
+        abort_unless($admin->role === 'admin' && $admin->verified(), 403);
+
+        return DB::transaction(function () use ($admin, $buyer, $input) {
+            User::whereKey($buyer->id)->lockForUpdate()->firstOrFail();
+            $old = Order::where('user_id', $buyer->id)->where('idempotency_key', $input['request_id'])->first();
+            if ($old) {
+                return $old;
+            }
+            $mode = $input['payment_mode'];
+            if (! in_array($mode, ['razorpay', 'cashfree', 'wallet', 'manual', 'complimentary'])) {
+                throw ValidationException::withMessages(['payment_mode' => 'Invalid issuance mode.']);
+            }
+            if ($mode === 'manual' && strlen(trim($input['reference'] ?? '')) < 3) {
+                throw ValidationException::withMessages(['reference' => 'Record the payment reference for a manual receipt.']);
+            }
+            $order = $this->create($buyer, [...$input, 'gateway' => in_array($mode, ['manual', 'complimentary']) ? 'wallet' : $mode]);
+            $order->update(['issued_by' => $admin->id, 'issuance_note' => $input['reason'], 'payment_reference' => $input['reference'] ?? null]);
+            if (in_array($mode, ['manual', 'complimentary'])) {
+                $order->update(['gateway' => $mode, 'seller_id' => null, 'upline_id' => null, 'seller_bps' => 0, 'upline_bps' => 0]);
+                if ($mode === 'complimentary') {
+                    $order->update(['amount_paise' => 0, 'discount_paise' => $order->subtotal_paise]);
+                }
+                $this->fulfil($order->id, $mode.':'.$order->id, $order->amount_paise, 'INR');
+            } elseif ($mode === 'wallet') {
+                $this->payWallet($order, $buyer);
+            }
+            $this->platform->audit('licence.admin_created', $order->id, ['buyer_id' => $buyer->id, 'mode' => $mode, 'reason' => $input['reason'], 'reference' => $input['reference'] ?? null]);
+
+            return $order->fresh();
         }, 3);
     }
 
@@ -123,8 +185,8 @@ class OrderService
             }
             $order->update(['status' => 'refunded']);
             Licence::where('order_id', $order->id)->update(['status' => 'refunded']);
-            Coupon::where('source_user_id', $order->user_id)->where('uses',0)->update(['enabled' => false]);
-            $this->platform->audit('order.refunded',$order->id,['offline_revocation' => 'Manual recovery of issued offline key required']);
+            Coupon::where('source_user_id', $order->user_id)->where('uses', 0)->update(['enabled' => false]);
+            $this->platform->audit('order.refunded', $order->id, ['offline_revocation' => 'Manual recovery of issued offline key required']);
         }, 3);
     }
 }

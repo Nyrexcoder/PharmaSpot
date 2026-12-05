@@ -45,6 +45,9 @@ class PortalController extends Controller
         if ($user->role === 'admin') {
             return redirect()->route('admin.overview');
         }
+        if ($user->role === 'crm') {
+            return redirect()->route('crm.index');
+        }
         $orders = Order::where('user_id', $user->id);
 
         return view('portal.dashboard', [
@@ -130,6 +133,7 @@ class PortalController extends Controller
 
     public function bank(Request $request)
     {
+        abort_unless($request->user()->seller() || $request->user()->role === 'admin', 403);
         $input = $request->validate(['holder' => 'required|string|max:160', 'account_number' => ['required', 'regex:/^[0-9]{6,24}$/'],
             'ifsc' => ['required', 'regex:/^[A-Z]{4}0[A-Z0-9]{6}$/'], 'bank' => 'required|string|max:120']);
         BankAccount::updateOrCreate(['user_id' => $request->user()->id], [...$input, 'account_last4' => substr($input['account_number'], -4)]);
@@ -139,6 +143,7 @@ class PortalController extends Controller
 
     public function payout(Request $request, WalletService $wallets)
     {
+        abort_unless($request->user()->seller() || $request->user()->role === 'admin', 403);
         $input = $request->validate(['amount' => 'required|decimal:0,2|min:100|max:10000000', 'request_id' => 'required|uuid']);
         $wallets->request($request->user()->id, (int) round((float) $input['amount'] * 100), $input['request_id']);
 
@@ -165,9 +170,9 @@ class PortalController extends Controller
 
     public function team(Request $request)
     {
-        abort_unless($request->user()->role === 'distributor',403);
-        $partners = User::where('distributor_id',$request->user()->id)->paginate(15);
+        abort_unless($request->user()->role === 'distributor', 403);
+        $partners = User::where('distributor_id', $request->user()->id)->paginate(15);
 
-        return view('portal.team',compact('partners'));
+        return view('portal.team', compact('partners'));
     }
 }

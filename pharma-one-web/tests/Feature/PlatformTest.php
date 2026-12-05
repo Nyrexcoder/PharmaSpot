@@ -86,7 +86,7 @@ class PlatformTest extends TestCase
         }
         $this->get('/admin')->assertForbidden();
         $this->actingAs($this->person('distributor'))->get('/team')->assertOk();
-        $this->actingAs($this->person())->get('/wallet')->assertForbidden();
+        $this->actingAs($this->person())->get('/wallet')->assertOk();
     }
 
     public function test_coupon_share_links_keep_account_eligibility_and_prefill_checkout(): void
@@ -309,9 +309,9 @@ class PlatformTest extends TestCase
         app(PaymentGateway::class)->start($order);
         app(PaymentGateway::class)->start($order);
         Http::assertSentCount(2);
-        $this->assertSame('order_created',$order->fresh()->provider_order_id);
-        $this->assertSame(0,Licence::count());
+        $this->assertSame('order_created', $order->fresh()->provider_order_id);
+        $this->assertSame(0, Licence::count());
         $this->actingAs($user)->get('/orders/'.$order->id.'?payment_status=SUCCESS')->assertOk();
-        $this->assertSame(0,Licence::count());
+        $this->assertSame(0, Licence::count());
     }
 }

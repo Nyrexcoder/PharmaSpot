@@ -188,3 +188,5 @@ button,.button { min-height:44px; }
     .sample-pay-button { font-size:10px; margin-top:23px; }
     .sample-phone small { font-size:8px; }
 }
+
+.conversation-text { white-space:pre-wrap; overflow-wrap:anywhere; }
