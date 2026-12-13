@@ -3,6 +3,7 @@
 @php($fiveYearPlan=$plans->firstWhere('years',5))
 <section class="hero container">
 <div class="hero-copy">
+<a class="hero-up-offer" href="{{ route('offers.up-website') }}"><x-icon name="gift"/><span><strong>UP medical stores: website + admin panel FREE</strong><small>With the ₹8,500 / 5-year plan · domain & hosting paid separately</small></span><x-icon name="arrow"/></a>
 <h1>Medical store billing,<br><em>made simple.</em></h1>
 <p class="hero-lead">From the first barcode scan to the last bill of the day. Handle billing, stock and expiry in a desktop workspace you can learn and run yourself.</p>
 @if($fiveYearPlan)
@@ -14,6 +15,7 @@
 <div class="hero-visual"><img class="hero-photo" src="/images/hero-pharmacy.webp" alt="A medical store owner billing at a pharmacy counter" fetchpriority="high" width="1536" height="1024">
 </div></section>
 <div class="benefit-strip"><div class="container"><span><x-icon name="cart"/> Billing without the busywork</span><span><x-icon name="clock"/> Expiry-aware inventory</span><span><x-icon name="print"/> A4, thermal & label printing</span><span><x-icon name="phone"/> Human support, a call away</span></div></div>
+@include('partials.up-website-offer')
 <section class="section container" id="features"><div class="section-title"><div><span class="eyebrow">FROM THE FIRST BILL TO CLOSING TIME</span><h2>Your whole store.<br>One familiar workspace.</h2></div><p>Medicines, personal care, everyday essentials. Keep the details together and the counter moving.</p></div>
 <div class="feature-grid">
 @foreach([

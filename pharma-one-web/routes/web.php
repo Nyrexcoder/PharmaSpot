@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => view('landing', ['plans' => Plan::where('published', true)->orderBy('price_paise')->get(), 'platform' => app(Platform::class)]))->name('home');
 Route::get('/ready', ReadinessController::class)->withoutMiddleware('web');
+Route::view('/offers/up-medical-store-website', 'up-website-offer')->name('offers.up-website');
 Route::get('/download', [CommerceController::class, 'download'])->middleware('throttle:10,1')->name('download');
 Route::get('/legal/{page}', function (string $page) {
     abort_unless(in_array($page, ['privacy', 'terms', 'refunds', 'contact']), 404);

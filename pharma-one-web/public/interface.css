@@ -190,3 +190,62 @@ button,.button { min-height:44px; }
 }
 
 .conversation-text { white-space:pre-wrap; overflow-wrap:anywhere; }
+
+/* UP website bundle: keep the free inclusion and recurring costs together. */
+.hero-up-offer { display:flex; align-items:center; gap:12px; padding:15px 17px; margin-bottom:24px; background:#fff5da; border:1px solid #dfcb90; border-radius:9px; color:#59400b; }
+.hero-up-offer strong { display:block; font-size:16px; line-height:1.45; }
+.hero-up-offer small { display:block; font-size:13px; line-height:1.6; margin-top:4px; }
+.hero-up-offer>.icon:last-child { margin-left:auto; }
+.hero-up-offer:hover { background:#ffefc1; }
+.up-offer-section { display:grid; grid-template-columns:1fr 1fr; gap:55px; align-items:center; padding-block:75px; }
+.offer-label { display:inline-block; color:#6f4b08; background:#fff0c8; border:1px solid #e4d4a4; padding:7px 10px; border-radius:5px; font-size:12px; font-weight:700; line-height:1.5; letter-spacing:.05em; }
+.up-offer-copy h2 { margin-top:20px; font-size:40px; }
+.up-offer-copy h2 em,.up-detail-hero em { color:var(--teal); font-style:normal; }
+.up-offer-copy>p { font-size:17px; }
+.offer-inclusions { display:grid; gap:9px; margin:22px 0; font-size:15px; font-weight:600; }
+.offer-inclusions span { display:flex; gap:9px; align-items:center; }
+.offer-inclusions .icon { color:#076959; }
+.up-offer-copy .offer-footnote { font-size:13px; margin-top:18px; }
+.store-web-preview { min-width:0; position:relative; border:1px solid #bed5cb; border-radius:14px; background:white; box-shadow:0 9px 0 #dce8e0,0 18px 40px #143b2e18; overflow:hidden; }
+.preview-browser { display:flex; align-items:center; gap:6px; padding:15px; background:#eaf3ee; border-bottom:1px solid #cbded3; }
+.preview-browser>span { width:7px; height:7px; border-radius:50%; background:#698f80; }
+.preview-browser b { font-size:12px; margin-left:9px; color:#34584b; }
+.store-web-preview>img { width:100%; height:220px; object-fit:cover; object-position:center 18%; }
+.preview-store { padding:25px; }
+.preview-store .eyebrow { font-size:11px; }
+.preview-store h3 { font-size:27px; margin:10px 0; }
+.preview-store p { font-size:14px; }
+.preview-chips { display:flex; flex-wrap:wrap; gap:7px; }
+.preview-chips span { font-size:12px; padding:5px 9px; background:#f0f6f2; color:#36594b; border-radius:4px; }
+.preview-admin { display:flex; gap:13px; align-items:center; margin:0 20px; padding:17px 13px; background:#edf7f3; border:1px solid #bddacf; border-radius:9px; }
+.preview-admin .feature-icon { margin:0; width:40px; height:40px; flex-shrink:0; }
+.preview-admin strong { font-size:15px; }
+.preview-admin p { font-size:13px; margin:3px 0 0; }
+.preview-admin>.icon { margin-left:auto; color:#087f78; }
+.preview-caption { display:block; font-size:11px; padding:13px 20px; color:#455e62; }
+.up-detail-hero { display:grid; grid-template-columns:1.1fr 1fr; gap:55px; align-items:center; padding-block:55px 70px; }
+.up-detail-hero .offer-label { margin-top:25px; }
+.up-detail-hero>div:first-child>.text-link { display:block; width:fit-content; }
+.up-detail-hero h1 { font-size:clamp(38px,4vw,55px); margin:22px 0; }
+.up-price-line { display:flex; gap:20px; align-items:center; padding:18px 20px; border:1px solid #bad4c4; border-radius:9px; background:#eff6e9; }
+.up-price-line>strong { color:var(--teal); font-size:40px; letter-spacing:-.04em; }
+.up-price-line>span { font-size:14px; line-height:1.7; }
+.domain-note { margin-block:17px 24px; font-size:15px; }
+.regulatory-context { padding:28px; font-size:16px; }
+.regulatory-context h3 { font-size:24px; line-height:1.4; }
+.regulatory-context p { color:#345367; }
+.regulatory-context .source-links { font-size:13px; margin-bottom:0; }
+.source-links a { text-decoration:underline; text-underline-offset:3px; }
+.up-inclusions-section { padding-block:65px; background:#f1f7f3; border-block:1px solid #d7e4dd; }
+.up-benefit-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:22px; }
+.up-cost-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px; margin-top:25px; }
+.up-cost-grid .panel { margin:0; }
+.up-cost-grid li { margin-bottom:12px; }
+.up-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:25px; }
+.up-steps article { padding:22px; background:#f5f9f6; border:1px solid #d2e2d8; border-radius:10px; }
+.up-steps article>span { font-size:26px; color:var(--teal); font-weight:700; display:block; margin-bottom:20px; }
+.up-steps h3 { font-size:22px; line-height:1.3; }
+.up-steps p { font-size:15px; margin-bottom:0; }
+@media(max-width:1050px) { .up-offer-section,.up-detail-hero { gap:30px; }.up-offer-copy h2 { font-size:35px; }.up-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:800px) { .up-offer-section,.up-detail-hero { grid-template-columns:1fr; padding-block:40px; }.up-benefit-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }.up-cost-grid { grid-template-columns:1fr; }.up-detail-hero .store-web-preview { max-width:580px; width:100%; margin:auto; }.up-detail-hero h1 { font-size:42px; } }
+@media(max-width:500px) { .hero-up-offer { padding:13px; gap:10px; }.hero-up-offer strong { font-size:14px; }.hero-up-offer small { font-size:12px; }.hero-up-offer>.icon:last-child { display:none; }.up-offer-copy h2,.up-detail-hero h1 { font-size:35px; }.up-benefit-grid,.up-steps { grid-template-columns:1fr; }.up-price-line { padding:15px; gap:13px; }.up-price-line>strong { font-size:34px; }.up-price-line>span { font-size:12px; }.regulatory-context { padding:20px; }.preview-admin { margin-inline:13px; }.preview-store { padding:20px; } }
